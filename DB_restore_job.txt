@@ -1,0 +1,39 @@
+Creating DB restore job steps in Microsoft SQL server agent.
+--------------------------------------------------------------------------
+--Script for DB restore
+USE master;
+GO
+
+-- Kill existing connections to the database (optional but recommended)
+ALTER DATABASE "Database_name" SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+GO
+
+-- Restore the database from backup
+RESTORE DATABASE "Database_name"
+FROM DISK = N'C:\Backups\YourDatabaseName.bak'
+WITH FILE = 1,
+     MOVE N'YourDatabaseName_Data' TO N'C:\SQLData\YourDatabaseName.mdf',
+     MOVE N'YourDatabaseName_Log'  TO N'C:\SQLLogs\YourDatabaseName.ldf',
+     REPLACE,  -- overwrite existing database
+     RECOVERY; -- make database ready for use
+GO
+
+-- Set database back to multi-user mode
+ALTER DATABASE "Database_name" SET MULTI_USER;
+GO
+-------------------------------------------------------------------------------
+--Steps to Create a SQL Server Agent Job 
+
+Open SQL Server Management Studio (SSMS).
+
+Go to SQL Server Agent → Jobs → New Job.
+
+Add a Job Step:
+
+Type: Transact-SQL script (T-SQL)
+
+Paste the script above.
+
+Add a Schedule (daily, weekly, etc.).
+
+Save and enable the job.
